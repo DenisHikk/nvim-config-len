@@ -1,5 +1,11 @@
 -- leader key it's space
 vim.g.mapleader = " "
+
+-- disable netrw at the very start (nvim-tree)
+vim.g.loaded_netrw = 1
+vim.g.loaded_netrwPlugin = 1
+vim.opt.termguicolors = true
+
 vim.opt.number = true
 vim.opt.relativenumber = true
 
@@ -7,8 +13,8 @@ vim.opt.relativenumber = true
 vim.opt.tabstop = 4
 vim.opt.softtabstop = 4
 vim.opt.shiftwidth = 4
-vim.opt.expandtab = false 
-vim.smartindent = true
+vim.opt.expandtab = false
+vim.opt.smartindent = true
 
 -- show invisible symbols
 vim.opt.list = true
