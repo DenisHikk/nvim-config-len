@@ -8,9 +8,9 @@ return {
 					icons = {
 						package_installed = "✓",
 						package_pending = "➜",
-						package_uninstalled = "✗"
-					}
-				}
+						package_uninstalled = "✗",
+					},
+				},
 			})
 		end,
 	},
@@ -22,11 +22,12 @@ return {
 				ensure_installed = {
 					"lua_ls",
 					"gopls",
-					"ts_ls",
+					"vtsls",
 					"vue_ls",
-					"pyright"
+					"pyright",
 				},
-				automatic_installation = true,
+				-- We enable servers manually with vim.lsp.enable below
+				automatic_enable = false,
 			})
 		end,
 	},
@@ -38,12 +39,8 @@ return {
 			"saghen/blink.cmp",
 		},
 		config = function()
-			local capabilities = vim.lsp.protocol.make_client_capabilities()
-			capabilities = require("blink.cmp").get_lsp_capabilities(capabilities)
-
 			-- Go
 			vim.lsp.config("gopls", {
-				capabilities = capabilities,
 				settings = {
 					gopls = {
 						analyses = {
@@ -51,60 +48,74 @@ return {
 							shadow = true,
 						},
 						staticcheck = true,
-					}
-				}
-			})
-
-			-- TypeScript/JavaScript
-			vim.lsp.config("ts_ls", {
-				capabilities = capabilities,
-				init_options = {
-					plugins = {
 					},
 				},
-				filetypes = { 'javascript', 'typescript', 'vue' }
 			})
 
-			-- Vue 
+			-- TypeScript/JavaScript/Vue
+			-- vue_ls works in hybrid mode and delegates TS to vtsls with the Vue plugin
+			local vue_plugin = {
+				name = "@vue/typescript-plugin",
+				location = vim.fn.stdpath("data")
+					.. "/mason/packages/vue-language-server/node_modules/@vue/language-server",
+				languages = { "vue" },
+				configNamespace = "typescript",
+			}
+
+			vim.lsp.config("vtsls", {
+				settings = {
+					vtsls = {
+						tsserver = {
+							globalPlugins = { vue_plugin },
+						},
+					},
+				},
+				filetypes = {
+					"javascript",
+					"javascriptreact",
+					"typescript",
+					"typescriptreact",
+					"vue",
+				},
+			})
+
+			-- Vue
 			vim.lsp.config("vue_ls", {
-				capabilities = capabilities,
-				filetypes = { 'vue' }
+				filetypes = { "vue" },
 			})
 
 			-- Lua
 			vim.lsp.config("lua_ls", {
-				capabilities = capabilities,
 				settings = {
 					Lua = {
 						runtime = { version = "LuaJIT" },
 						diagnostics = { globals = { "vim" } },
 						workspace = { checkThirdParty = false },
 						telemetry = { enable = false },
-					}
-				}
+					},
+				},
 			})
 
 			vim.lsp.config("pyright", {
-				capabilities = capabilities,
 				settings = {
 					pyright = {
 						analyses = {
 							autoSearchPath = true,
 							userLibraryCodeForTypes = true,
 							typeCheckingMode = "basic",
-							diagnosticMode = "openFilesOnly"
-						}
-					}
-				}
+							diagnosticMode = "openFilesOnly",
+						},
+					},
+				},
 			})
 
 			vim.lsp.enable({
 				"gopls",
-				"ts_ls",
+				"vtsls",
 				"vue_ls",
 				"lua_ls",
-				"pyright"
+				"pyright",
 			})
 		end,
-	}
+	},
 }
