@@ -9,3 +9,32 @@ vim.keymap.set("n", "<leader>fb", "<cmd>Telescope buffers<CR>", { desc = "Buffer
 -- Nvim-tree keymap
 vim.keymap.set("n", "<leader>e", "<cmd>NvimTreeToggle<CR>", { desc = "Open/Close tree" })
 
+-- LspAttach
+vim.api.nvim_create_autocmd("LspAttach", {
+	group = vim.api.nvim_create_augroup("UserLspKeymaps", { clear  = true }),
+	callback = function (ev)
+		local map = function (lhs, rhs, desc)
+			vim.keymap.set("n", lhs, rhs, { buffer = ev.buf, desc = desc })
+		end
+		map("gd", vim.lsp.buf.definition, "Go to definition")
+		map("gD", vim.lsp.buf.declaration, "Go to declaration")
+		map("<leader>ld", "<cmd>Telescope lsp_definitions<CR>", "Definitions (Telescope)")
+		map("<leader>lr", "<cmd>Telescope lsp_references<CR>", "References (Telescope)")
+		map("<leader>ls", "<cmd>Telescope lsp_document_symbols<CR>", "Document symbols")
+	end
+})
+
+-- Diagnostic
+vim.keymap.set("n", "]d", function ()
+	vim.diagnostic.jump({
+		count = 1,
+		float = true
+	})
+end, { desc = "Next diagnostic" })
+
+vim.keymap.set("n", "[d", function ()
+	vim.diagnostic.jump({
+		count = -1,
+		float = true
+	})
+end, { desc = "Prev diagnostic" })
