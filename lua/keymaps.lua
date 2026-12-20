@@ -21,7 +21,14 @@ vim.api.nvim_create_autocmd("LspAttach", {
 		map("<leader>ld", "<cmd>Telescope lsp_definitions<CR>", "Definitions (Telescope)")
 		map("<leader>lr", "<cmd>Telescope lsp_references<CR>", "References (Telescope)")
 		map("<leader>ls", "<cmd>Telescope lsp_document_symbols<CR>", "Document symbols")
-	end
+		map("K", vim.lsp.buf.hover, "Hover")
+
+		-- Inlay hints
+		vim.lsp.inlay_hint.enable(true, { bufnr = ev.buf })
+		map("<leader>jh", function()
+			vim.lsp.inlay_hint.enable(not vim.lsp.inlay_hint.is_enabled({ bufnr = ev.buf }), { bufnr = ev.buf })
+		end, "Toggle inlay hints")
+	end,
 })
 
 -- Diagnostic
